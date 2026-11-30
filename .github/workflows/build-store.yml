@@ -20,17 +20,17 @@ jobs:
         include:
           - app_dir: 03_EtsyQADesktop
             exe_name: EtsyListingQAChecker
-            app_id: BlueTran.EtsyListingQAChecker
+            app_id: ChungTran.EtsyListingQAChecker
             display_name: "Etsy Listing QA Checker"
             description: "Offline Etsy listing checker - 36 checks before you publish."
           - app_dir: 04_PhotoSorter
             exe_name: PhotoSorterDuplicateCleaner
-            app_id: BlueTran.PhotoSorterDuplicateCleaner
+            app_id: ChungTran.PhotoSorterDuplicateCleaner
             display_name: "Photo Sorter + Duplicate Cleaner"
             description: "Offline photo sorter and duplicate cleaner with safe undo."
           - app_dir: 05_ShowNotesQADesktop
             exe_name: ShowNotesQAChecker
-            app_id: BlueTran.ShowNotesQAChecker
+            app_id: ChungTran.PodcastShowNotesQAChecker
             display_name: "Podcast Show Notes QA Checker"
             description: "Offline QA checker for podcast show notes."
     steps:
