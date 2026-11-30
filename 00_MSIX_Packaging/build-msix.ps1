@@ -6,7 +6,7 @@
 #     -Publisher "CN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" `
 #     -DisplayName "Etsy Listing QA Checker" -ExeName "EtsyListingQAChecker.exe" `
 #     -Description "Offline Etsy listing checker — 36 checks before you publish." `
-#     -PublisherDisplay "Chung Tran" -Version "1.0.1.0" -OutFile .\EtsyListingQAChecker.msix
+#     -PublisherDisplay "Chung Tran" -Version "1.0.2.0" -OutFile .\EtsyListingQAChecker.msix
 param(
   [string]$StageDir = ".\stage",
   [string]$AppId,
@@ -15,7 +15,7 @@ param(
   [string]$ExeName,
   [string]$Description,
   [string]$PublisherDisplay = "Chung Tran",
-  [string]$Version = "1.0.1.0",
+  [string]$Version = "1.0.2.0",
   [string]$OutFile
 )
 $ErrorActionPreference = "Stop"
