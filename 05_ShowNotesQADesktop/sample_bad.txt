@@ -1,0 +1,19 @@
+Title: Sample Episode — The Lighthouse Bell (BROKEN SAMPLE — errors planted on purpose)
+
+SAMPLE ONLY — not a real episode. Short intro.
+
+(00:47) Cold open — the bell under the water
+(02:15) The keeper's logbook
+(21:30) The diver goes down
+(18:20) What the wreck remembers
+(08:40) The wreck remembers, again
+(08:40) The same timestamp twice
+(25:00)
+
+Links and more:
+Full podcast episodes: https://www.spreaker.com/podcast/midnight-case-files--7490799
+More stories: https://www.patreon.com/c/TBHStories
+Broken link: https://mysite
+Placeholder link: https://example.com/guide
+Same link again: https://www.patreon.com/c/TBHStories
+See [link] for details.

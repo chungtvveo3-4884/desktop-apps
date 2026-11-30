@@ -1,0 +1,4 @@
+# Podcast Show Notes QA Checker — Desktop Edition
+# Python 3 standard library ONLY. Nothing to install.
+# tkinter ships with standard Python on Windows and macOS.
+# (On minimal Linux installs: sudo apt install python3-tk)

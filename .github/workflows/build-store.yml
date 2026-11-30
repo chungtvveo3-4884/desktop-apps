@@ -1,0 +1,62 @@
+# build-store.yml — build .exe + unsigned .msix for all three apps on Windows.
+# HOW TO USE: copy this file to .github/workflows/build-store.yml in the repo
+# that holds 03_EtsyQADesktop/, 04_PhotoSorter/, 05_ShowNotesQADesktop/ and
+# 00_MSIX_Packaging/. Set the repo variable STORE_PUBLISHER to your Partner
+# Center Publisher ID (e.g. CN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).
+# Run it from the Actions tab (workflow_dispatch) or push a tag v*.
+# Output: one .msix per app, as workflow artifacts. The Store signs on submission.
+name: Build Store packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - app_dir: 03_EtsyQADesktop
+            exe_name: EtsyListingQAChecker
+            app_id: BlueTran.EtsyListingQAChecker
+            display_name: "Etsy Listing QA Checker"
+            description: "Offline Etsy listing checker - 36 checks before you publish."
+          - app_dir: 04_PhotoSorter
+            exe_name: PhotoSorterDuplicateCleaner
+            app_id: BlueTran.PhotoSorterDuplicateCleaner
+            display_name: "Photo Sorter + Duplicate Cleaner"
+            description: "Offline photo sorter and duplicate cleaner with safe undo."
+          - app_dir: 05_ShowNotesQADesktop
+            exe_name: ShowNotesQAChecker
+            app_id: BlueTran.ShowNotesQAChecker
+            display_name: "Podcast Show Notes QA Checker"
+            description: "Offline QA checker for podcast show notes."
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pillow
+          if (Test-Path "${{ matrix.app_dir }}/requirements.txt") { pip install -r "${{ matrix.app_dir }}/requirements.txt" }
+      - name: Build exe with PyInstaller
+        run: |
+          pyinstaller --onefile --windowed --name "${{ matrix.exe_name }}" --distpath dist --workpath build "${{ matrix.app_dir }}/app.py"
+      - name: Stage files
+        run: |
+          New-Item -ItemType Directory -Force -Path stage | Out-Null
+          Copy-Item "dist/${{ matrix.exe_name }}.exe" stage/
+          Copy-Item "${{ matrix.app_dir }}/sample_good.txt" stage/ -ErrorAction SilentlyContinue
+          Copy-Item "${{ matrix.app_dir }}/sample_bad.txt" stage/ -ErrorAction SilentlyContinue
+      - name: Pack MSIX (unsigned)
+        run: |
+          .\00_MSIX_Packaging\build-msix.ps1 -StageDir stage -AppId "${{ matrix.app_id }}" -Publisher "${{ vars.STORE_PUBLISHER }}" -DisplayName "${{ matrix.display_name }}" -ExeName "${{ matrix.exe_name }}.exe" -Description "${{ matrix.description }}" -OutFile "${{ matrix.exe_name }}.msix"
+      - name: Upload MSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.exe_name }}-msix
+          path: ${{ matrix.exe_name }}.msix
