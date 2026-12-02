@@ -91,8 +91,8 @@ jobs:
             ffmpeg: true
           - app_dir: 13_HeicConverter
             exe_name: HeicConverter
-            app_id: ChungTran.HeicToJpgConverter
-            display_name: "HEIC to JPG Converter"
+            app_id: ChungTran.OfflineHEICtoJPGConverter
+            display_name: "Offline HEIC to JPG Converter"
             description: "Offline HEIC/HEIF to JPG converter - batch folders, keep or strip EXIF."
             version: "1.0.2.0"
           - app_dir: 14_CsvSplitter
