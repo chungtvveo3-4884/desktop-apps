@@ -20,6 +20,14 @@ param(
 )
 $ErrorActionPreference = "Stop"
 
+# XML-escape the free-text fields before they are substituted into the
+# manifest: a display name like "CSV Splitter & Cleaner" contains a raw
+# "&", which is illegal in XML and made MakeAppx fail (run #9, 02/12).
+# SecurityElement.Escape handles &, <, >, " and '.
+$DisplayName = [System.Security.SecurityElement]::Escape($DisplayName)
+$Description = [System.Security.SecurityElement]::Escape($Description)
+$PublisherDisplay = [System.Security.SecurityElement]::Escape($PublisherDisplay)
+
 # Placeholder Publisher when the real Partner Center Publisher ID is not
 # set yet (repo variable STORE_PUBLISHER). The pipeline still builds and
 # validates end to end; re-run with the real Publisher before submission,
