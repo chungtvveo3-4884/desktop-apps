@@ -1,0 +1,6 @@
+# Third-party dependencies (Windows Store build, CPython 3.12).
+# pillow-heif bundles libheif in its wheel — no separate native
+# install is needed on Windows. Verified 02/12/2026: wheel
+# pillow_heif-1.9.0-cp312-cp312-win_amd64.whl (6.6 MB) downloads.
+pillow==13.0.0
+pillow-heif==1.9.0

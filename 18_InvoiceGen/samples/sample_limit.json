@@ -1,0 +1,79 @@
+{
+  "business": {
+    "name": "Northvale Studio",
+    "email": "hello@northvale.example",
+    "address": "12 Market Street, Springfield",
+    "phone": "+1 555-014-2200",
+    "logo_text": "Northvale Studio",
+    "signature_text": "A. North, Northvale Studio"
+  },
+  "customers": [
+    {
+      "id": "C001",
+      "name": "Acme Corp",
+      "email": "billing@acme.example",
+      "address": "48 Industrial Way, Rivertown"
+    }
+  ],
+  "invoices": [
+    {
+      "number": "INV-0001",
+      "date": "2026-12-02",
+      "due_date": "2027-01-01",
+      "customer_id": "C001",
+      "currency": "USD",
+      "tax_rate": "10",
+      "items": [
+        {
+          "description": "Website audit",
+          "qty": "1",
+          "unit_price": "200.00",
+          "tax_rate": "10"
+        }
+      ],
+      "notes": "Monthly job #1.",
+      "status": "Unpaid",
+      "template": "classic"
+    },
+    {
+      "number": "INV-0002",
+      "date": "2026-12-02",
+      "due_date": "2027-01-01",
+      "customer_id": "C001",
+      "currency": "USD",
+      "tax_rate": "10",
+      "items": [
+        {
+          "description": "Product photos — 20 shots",
+          "qty": "1",
+          "unit_price": "350.00",
+          "tax_rate": "10"
+        }
+      ],
+      "notes": "Monthly job #2.",
+      "status": "Unpaid",
+      "template": "classic"
+    },
+    {
+      "number": "INV-0003",
+      "date": "2026-12-02",
+      "due_date": "2027-01-01",
+      "customer_id": "C001",
+      "currency": "USD",
+      "tax_rate": "10",
+      "items": [
+        {
+          "description": "Newsletter design",
+          "qty": "1",
+          "unit_price": "120.00",
+          "tax_rate": "10"
+        }
+      ],
+      "notes": "Monthly job #3.",
+      "status": "Unpaid",
+      "template": "classic"
+    }
+  ],
+  "next_number": 4,
+  "next_customer": 2
+}

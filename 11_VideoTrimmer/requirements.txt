@@ -1,0 +1,7 @@
+# Simple Lossless Video Trimmer — requirements
+# Python standard library only. No pip packages.
+#
+# ffmpeg is NOT a pip package: it is an external binary. On Windows
+# the Store build bundles ffmpeg.exe next to the app (see README.md
+# "Bundling ffmpeg"). On this Linux dev machine ffmpeg 8.1.2 from
+# the system package is used for testing.

@@ -1,0 +1,2 @@
+# Shopify Product QA Checker — no third-party dependencies.
+# Standard library only (csv, io, os, re, tkinter).

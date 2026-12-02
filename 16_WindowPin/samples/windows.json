@@ -1,0 +1,27 @@
+[
+  {
+    "hwnd": 4097,
+    "title": "notes.txt - Notepad",
+    "process": "notepad.exe"
+  },
+  {
+    "hwnd": 4098,
+    "title": "YouTube (lofi hip hop radio) - Google Chrome",
+    "process": "chrome.exe"
+  },
+  {
+    "hwnd": 4099,
+    "title": "VLC media player",
+    "process": "vlc.exe"
+  },
+  {
+    "hwnd": 4100,
+    "title": "Document1.docx - Word",
+    "process": "WINWORD.EXE"
+  },
+  {
+    "hwnd": 4101,
+    "title": "File Explorer",
+    "process": "explorer.exe"
+  }
+]

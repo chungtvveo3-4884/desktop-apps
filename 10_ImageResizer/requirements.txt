@@ -1,0 +1,4 @@
+# Pillow 13.0.0 — image resize/pad/flatten + EXIF + JPEG export.
+# Verified downloadable (wheel pillow-13.0.0, file 14, 02/12/2026)
+# and installed in the build venv for screenshots.
+Pillow==13.0.0

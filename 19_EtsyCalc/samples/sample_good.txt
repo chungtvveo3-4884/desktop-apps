@@ -1,0 +1,9 @@
+Item: Handmade Ceramic Mug
+Sale price: 29.99
+Shipping charged: 0
+Materials: 4.50
+Labor hours: 0.5
+Labor rate ($/h): 12
+Actual shipping cost: 3.80
+Offsite Ads (none/12/15): none
+Target margin (%): 40

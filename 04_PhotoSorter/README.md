@@ -1,9 +1,17 @@
-# Photo Library Sorter + Duplicate Cleaner
+# Photo Library Sorter + Duplicate Cleaner — v1.1.0
 
 Offline Windows desktop app (Python 3, tkinter + Pillow only, no network).
 Finds exact duplicates (SHA-256) and similar photos (perceptual dHash),
 sorts photos into `YYYY/MM` folders by EXIF date, and deletes safely
 (move to `_trash` with undo — never permanent).
+
+**v1.1.0 (02/12/2026) adds an "All file types" scan mode:** exact
+duplicates by SHA-256 for every file type (PDF, DOCX, ZIP, MP3, ...),
+plus name+size "possible duplicate" hints. Images still use dHash for
+similarity and EXIF for sort dates. **Free update for Pro v1 owners —
+existing `PHOTOSORTER-` keys keep working, no new purchase needed.**
+The MSIX package submitted later for this version will be 1.1.0.0
+(the manifest version is set at packaging time, not in the code).
 
 ## Features
 
@@ -12,6 +20,15 @@ sorts photos into `YYYY/MM` folders by EXIF date, and deletes safely
 - **Exact duplicates** — SHA-256 file hash.
 - **Similar photos** — dHash (grayscale, 9x8, adjacent-pixel comparison);
   Hamming distance <= 5 counts as similar.
+- **All file types mode (v1.1.0)** — toggle "All file types" to scan
+  every file, not just images: exact duplicates by SHA-256 for any
+  type (PDF, documents, archives, audio, video, ...), with a file-type
+  column in every group. A third tab, **Possible duplicates**, lists
+  files with the same name AND the same size but different content —
+  a hint to review, not a proven duplicate (files already proven
+  exact are never listed there). Non-image files sort by their
+  modification date into `YYYY/MM`; images still sort by EXIF date.
+  Folders named `_trash` are never re-scanned.
 - Groups show dimensions, file size and date; auto-select keeps the
   largest/newest file per group (you can change the selection).
 - **Sort into YYYY/MM folders** by EXIF DateTimeOriginal (fallback: file
@@ -49,10 +66,19 @@ python tests\run_tests.py
 
 Generates 8 test photos (2 byte-identical duplicates, 1 resized copy,
 1 recompressed copy, 3 unique photos, 1 photo with an EXIF date) and
-checks: exact group of 2, similar group with the resized/recompressed
-copies, no false grouping of uniques, EXIF sort preview to `2021/05`,
-delete-to-trash + undo, licence validation, report export, and headless
-import of `app.py`. 21/21 tests pass (30/11/2026).
+15 mixed test files (identical PDF/DOCX/ZIP/MP3 pairs, 2 same-name
+same-size different-content files, 2 unique files with fixed mtimes,
+3 photos) and checks: exact group of 2, similar group with the
+resized/recompressed copies, no false grouping of uniques, EXIF sort
+preview to `2021/05`, delete-to-trash + undo, licence validation,
+report export, headless import of `app.py`, plus v2: exact groups for
+PDF/DOCX/ZIP/MP3, dHash similarity still working in all-mode, the
+name+size possible group (and exact members never listed there),
+images-only mode seeing only the 3 photos, mtime sort for non-images
+(`2023/08`, `2024/01`) including a real apply, EXIF still winning for
+images in all-mode, undo of a deleted PDF, and reports carrying the
+mode + possible groups + file-type column. **47/47 tests pass
+(02/12/2026)** — 21 v1 tests + 26 v2 tests.
 
 ## Build a Windows .exe (on Windows, with PyInstaller)
 
@@ -73,7 +99,7 @@ Test the exe on a clean Windows VM before publishing.
    on a clean Windows machine/VM.
 3. In the tool: **Application package** → point it at the exe installer
    (or package the exe directly), fill in the identity (Publisher name
-   must match your Store account), version 1.0.0.0.
+   must match your Store account), version **1.1.0.0** (v1.1.0 of the app).
 4. Or use the command line: `MakeAppx pack /d <staging-folder> /p
    PhotoSorter.msix` after laying out the exe + assets in the staging
    folder with an `AppxManifest.xml`.

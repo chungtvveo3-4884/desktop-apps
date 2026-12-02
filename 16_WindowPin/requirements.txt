@@ -1,0 +1,3 @@
+# No third-party dependencies — Python standard library only.
+# tkinter + ctypes are both stdlib. Screenshots use mss, but only
+# in the local screenshot venv (not shipped with the app).

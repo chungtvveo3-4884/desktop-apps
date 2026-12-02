@@ -1,0 +1,4 @@
+# No third-party dependencies — Python standard library only.
+# Audio work is done by the ffmpeg binary (bundled on Windows as
+# ffmpeg.exe + ffprobe.exe next to the app exe; system ffmpeg on
+# Linux for development and tests).

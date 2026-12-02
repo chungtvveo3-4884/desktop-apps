@@ -3,6 +3,10 @@
 Tkinter GUI (stdlib only). Free version scans and shows groups (view-only);
 Pro ($14.99 one-time) unlocks Delete and Sort. Licence is an offline key
 file (licence.txt) — see README.md.
+
+v1.1.0: scan mode toggle — "Images only" (v1 behaviour) or "All file
+types" (exact duplicates by SHA-256 for any file, plus name+size
+"possible duplicate" hints). Pro v1 licence keys keep working in v2.
 """
 import os
 import threading
@@ -31,10 +35,11 @@ def thumb_for(path, size=THUMB):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Photo Sorter + Duplicate Cleaner")
+        self.title("Photo Sorter + Duplicate Cleaner v%s" % core.VERSION)
         self.geometry("1100x700")
         self.folders = []
         self.result = None
+        self.mode_var = tk.StringVar(value=core.MODE_IMAGES)
         self.selection = {}          # path -> BooleanVar (selected = delete)
         self.thumbs = []             # keep PhotoImage refs alive
         self.pro = core.is_pro(APP_DIR)
@@ -65,6 +70,11 @@ class App(tk.Tk):
 
         act = ttk.Frame(self)
         act.pack(fill="x", padx=8, pady=4)
+        ttk.Label(act, text="Scan mode:").pack(side="left")
+        ttk.Radiobutton(act, text="Images only", variable=self.mode_var,
+                        value=core.MODE_IMAGES).pack(side="left")
+        ttk.Radiobutton(act, text="All file types", variable=self.mode_var,
+                        value=core.MODE_ALL).pack(side="left", padx=(0, 10))
         ttk.Button(act, text="Scan", command=self._scan).pack(side="left")
         self.sort_btn = ttk.Button(act, text="Sort into YYYY/MM folders...",
                                    command=self._sort_dialog)
@@ -87,8 +97,10 @@ class App(tk.Tk):
         self.nb.pack(fill="both", expand=True, padx=8, pady=4)
         self.exact_frame = self._group_tab("Exact duplicates")
         self.similar_frame = self._group_tab("Similar photos")
+        self.possible_frame = self._group_tab("Possible duplicates")
         self.nb.add(self.exact_frame, text="Exact duplicates")
         self.nb.add(self.similar_frame, text="Similar photos")
+        self.nb.add(self.possible_frame, text="Possible duplicates")
 
     def _group_tab(self, _title):
         outer = ttk.Frame(self.nb)
@@ -139,7 +151,8 @@ class App(tk.Tk):
                 msg.set("Invalid key. Check the code and try again.")
 
         ttk.Button(dlg, text="Activate", command=save).pack(pady=8)
-        ttk.Label(dlg, text="Keys are issued manually after purchase — see README.md.",
+        ttk.Label(dlg, text="Keys are issued manually after purchase — see README.md.\n"
+                             "Pro v1 keys still work in v2 (free update for Pro owners).",
                   foreground="gray").pack()
 
     # ------------------------------------------------------------ folders
@@ -168,7 +181,8 @@ class App(tk.Tk):
             def progress(done, total):
                 self.after(0, lambda: self.progress.configure(
                     maximum=total, value=done))
-            result = core.scan(self.folders, progress=progress)
+            result = core.scan(self.folders, mode=self.mode_var.get(),
+                               progress=progress)
             self.after(0, lambda: self._show_result(result))
 
         threading.Thread(target=work, daemon=True).start()
@@ -179,9 +193,16 @@ class App(tk.Tk):
         self.thumbs.clear()
         self._render_groups(self.exact_frame, result["exact"], "exact")
         self._render_groups(self.similar_frame, result["similar"], "similar")
+        self._render_groups(self.possible_frame, result.get("possible", []),
+                            "possible")
+        mode_label = "All file types" if result.get("mode") == core.MODE_ALL \
+            else "Images only"
         self.info_var.set(
-            "Scanned %d files — %d exact groups, %d similar groups." % (
-                len(result["files"]), len(result["exact"]), len(result["similar"])))
+            "Scanned %d files (%s) — %s, %s, %s." % (
+                len(result["files"]), mode_label,
+                _plural(len(result["exact"]), "exact group"),
+                _plural(len(result["similar"]), "similar group"),
+                _plural(len(result.get("possible", [])), "possible group")))
         self.progress["value"] = self.progress["maximum"]
 
     def _render_groups(self, tab, groups, kind):
@@ -193,14 +214,22 @@ class App(tk.Tk):
             return
         for gi, group in enumerate(groups, 1):
             keeper, _dups = core.auto_select(group)
-            frame = ttk.LabelFrame(inner, text="%s group %d — %d files" % (
-                kind.capitalize(), gi, len(group)))
+            if kind == "possible":
+                title = ("Possible group %d — %d files "
+                         "(same name + size, different content — review "
+                         "before deleting)" % (gi, len(group)))
+            else:
+                title = "%s group %d — %d files" % (
+                    kind.capitalize(), gi, len(group))
+            frame = ttk.LabelFrame(inner, text=title)
             frame.pack(fill="x", padx=6, pady=6)
             for info in group:
                 row = ttk.Frame(frame)
                 row.pack(fill="x", padx=4, pady=2)
-                var = tk.BooleanVar(value=(info is not keeper))
-                self.selection[info["path"]] = var
+                var = self.selection.get(info["path"])
+                if var is None:
+                    var = tk.BooleanVar(value=(info is not keeper))
+                    self.selection[info["path"]] = var
                 ttk.Checkbutton(row, variable=var).pack(side="left")
                 img = thumb_for(info["path"])
                 if img:
@@ -210,11 +239,14 @@ class App(tk.Tk):
                     lbl.bind("<Button-1>",
                              lambda e, p=info["path"]: self._preview(p))
                 role = "KEEP" if info is keeper else "duplicate"
-                text = "%s\n%s\n%d x %d  |  %s  |  %s" % (
+                parts = [info["file_type"]]
+                if info["width"]:
+                    parts.append("%d x %d" % (info["width"], info["height"]))
+                parts.append(_fmt_size(info["size"]))
+                parts.append(info["date"].strftime("%Y-%m-%d %H:%M"))
+                text = "%s\n%s\n%s" % (
                     os.path.basename(info["path"]), info["path"],
-                    info["width"], info["height"],
-                    _fmt_size(info["size"]),
-                    info["date"].strftime("%Y-%m-%d %H:%M"))
+                    "  |  ".join(parts))
                 ttk.Label(row, text=text, justify="left").pack(
                     side="left", padx=6)
                 ttk.Label(row, text=role, foreground=(
@@ -223,7 +255,8 @@ class App(tk.Tk):
     def _auto_select_all(self):
         if not self.result:
             return
-        for groups in (self.result["exact"], self.result["similar"]):
+        for groups in (self.result["exact"], self.result["similar"],
+                       self.result.get("possible", [])):
             for group in groups:
                 keeper, dups = core.auto_select(group)
                 for info in group:
@@ -336,6 +369,10 @@ def _fmt_size(n):
             return "%.1f %s" % (n, unit)
         n /= 1024
     return "%.1f TB" % n
+
+
+def _plural(n, word):
+    return "%d %s%s" % (n, word, "" if n == 1 else "s")
 
 
 if __name__ == "__main__":

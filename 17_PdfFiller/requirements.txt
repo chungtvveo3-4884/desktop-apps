@@ -1,0 +1,5 @@
+pypdf==7.2.0
+reportlab==5.1.3
+Pillow==13.0.0
+# mss is NOT a runtime dependency — it is only used to take the
+# Microsoft Store screenshots (python3 app.py --screenshot ...).

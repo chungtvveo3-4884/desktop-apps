@@ -1,10 +1,18 @@
-# build-store.yml — build .exe + unsigned .msix for all three apps on Windows.
+# build-store.yml — build .exe + unsigned .msix for all apps on Windows.
 # HOW TO USE: copy this file to .github/workflows/build-store.yml in the repo
-# that holds 03_EtsyQADesktop/, 04_PhotoSorter/, 05_ShowNotesQADesktop/ and
-# 00_MSIX_Packaging/. Set the repo variable STORE_PUBLISHER to your Partner
-# Center Publisher ID (e.g. CN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).
+# that holds the app folders (03_.. 19_..) and 00_MSIX_Packaging/.
+# Set the repo variable STORE_PUBLISHER to your Partner Center Publisher
+# ID (e.g. CN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).
 # Run it from the Actions tab (workflow_dispatch) or push a tag v*.
 # Output: one .msix per app, as workflow artifacts. The Store signs on submission.
+# Notes:
+# - `version` is the MSIX package version. New apps start at 1.0.2.0;
+#   Photo Sorter v2 (All file types mode) is 1.1.0.0.
+# - `ffmpeg: true` bundles ffmpeg.exe (+ ffprobe.exe) from gyan.dev
+#   (release-essentials, GPL) next to the app exe. The app engines look
+#   for it next to sys.executable first.
+# - `extra_data` is passed to PyInstaller --add-data (Windows `;` form).
+#   PDF Form Filler needs its fonts/ folder bundled (DancingScript.ttf).
 name: Build Store packages
 
 on:
@@ -20,19 +28,109 @@ jobs:
         include:
           - app_dir: 03_EtsyQADesktop
             exe_name: EtsyListingQAChecker
-            app_id: BlueTran.EtsyListingQAChecker
+            app_id: ChungTran.EtsyListingQAChecker
             display_name: "Etsy Listing QA Checker"
             description: "Offline Etsy listing checker - 36 checks before you publish."
+            version: "1.0.2.0"
           - app_dir: 04_PhotoSorter
             exe_name: PhotoSorterDuplicateCleaner
-            app_id: BlueTran.PhotoSorterDuplicateCleaner
+            app_id: ChungTran.PhotoSorterDuplicateCleaner
             display_name: "Photo Sorter + Duplicate Cleaner"
             description: "Offline photo sorter and duplicate cleaner with safe undo."
+            version: "1.1.0.0"
           - app_dir: 05_ShowNotesQADesktop
             exe_name: ShowNotesQAChecker
-            app_id: BlueTran.ShowNotesQAChecker
+            app_id: ChungTran.PodcastShowNotesQAChecker
             display_name: "Podcast Show Notes QA Checker"
             description: "Offline QA checker for podcast show notes."
+            version: "1.0.2.0"
+          - app_dir: 06_PDFToolkit
+            exe_name: PDFToolkit
+            app_id: ChungTran.OfflinePDFToolkitPro
+            display_name: "Offline PDF Toolkit Pro"
+            description: "Offline PDF toolkit - merge, split, optimize, extract text, rotate and QA-check PDFs."
+            version: "1.0.2.0"
+          - app_dir: 07_SRTFixer
+            exe_name: SRTFixer
+            app_id: ChungTran.SRTSubtitleFixer
+            display_name: "SRT Subtitle Fixer"
+            description: "Offline SRT/VTT subtitle checker and auto-fixer - 12 QA checks, one-click fixes, batch folder."
+            version: "1.0.2.0"
+          - app_dir: 08_AmazonQA
+            exe_name: AmazonQA
+            app_id: ChungTran.AmazonListingQAChecker
+            display_name: "Amazon Listing QA Checker"
+            description: "Offline Amazon listing checker - 30 rules for titles, bullets, description and search terms."
+            version: "1.0.2.0"
+          - app_dir: 09_EbayQA
+            exe_name: EbayQA
+            app_id: ChungTran.EbayListingQAChecker
+            display_name: "eBay Listing QA Checker"
+            description: "Offline eBay listing checker - 30 rules for title, subtitle, item specifics, description and photos."
+            version: "1.0.2.0"
+          - app_dir: 10_ImageResizer
+            exe_name: ImageResizer
+            app_id: ChungTran.MarketplaceImageResizer
+            display_name: "Marketplace Image Resizer"
+            description: "Offline marketplace image resizer - per-marketplace export presets for Amazon, eBay, Etsy, Shopify and Walmart."
+            version: "1.0.2.0"
+          - app_dir: 11_VideoTrimmer
+            exe_name: VideoTrimmer
+            app_id: ChungTran.SimpleLosslessVideoTrimmer
+            display_name: "Simple Lossless Video Trimmer"
+            description: "Offline lossless video trimmer - cut, merge and extract audio without re-encoding."
+            version: "1.0.2.0"
+            ffmpeg: true
+          - app_dir: 12_LoudnessFixer
+            exe_name: LoudnessFixer
+            app_id: ChungTran.PodcastLoudnessFixer
+            display_name: "Podcast Loudness Fixer"
+            description: "Offline podcast loudness normalizer -16 LUFS stereo, -19 LUFS mono, true peak -1 dBTP."
+            version: "1.0.2.0"
+            ffmpeg: true
+          - app_dir: 13_HeicConverter
+            exe_name: HeicConverter
+            app_id: ChungTran.HeicToJpgConverter
+            display_name: "HEIC to JPG Converter"
+            description: "Offline HEIC/HEIF to JPG converter - batch folders, keep or strip EXIF."
+            version: "1.0.2.0"
+          - app_dir: 14_CsvSplitter
+            exe_name: CsvSplitter
+            app_id: ChungTran.CsvSplitterCleaner
+            display_name: "CSV Splitter & Cleaner"
+            description: "Offline CSV splitter and cleaner for sellers - split by marketplace preset, fix encoding, remove duplicates."
+            version: "1.0.2.0"
+          - app_dir: 15_ShopifyQA
+            exe_name: ShopifyQA
+            app_id: ChungTran.ShopifyProductQAChecker
+            display_name: "Shopify Product QA Checker"
+            description: "Offline Shopify product CSV checker - 35 checks for titles, SEO, pricing, variants and images."
+            version: "1.0.2.0"
+          - app_dir: 16_WindowPin
+            exe_name: WindowPin
+            app_id: ChungTran.WindowPinPip
+            display_name: "Window Pin + PiP"
+            description: "Pin any window always on top, picture-in-picture, opacity and click-through."
+            version: "1.0.2.0"
+          - app_dir: 17_PdfFiller
+            exe_name: PdfFiller
+            app_id: ChungTran.PdfFormFillerSigner
+            display_name: "PDF Form Filler & Signer"
+            description: "Offline PDF form filler and signer - fill AcroForm fields, type or draw a signature."
+            version: "1.0.2.0"
+            extra_data: "17_PdfFiller/fonts;fonts"
+          - app_dir: 18_InvoiceGen
+            exe_name: InvoiceGen
+            app_id: ChungTran.OfflineInvoiceGenerator
+            display_name: "Offline Invoice Generator"
+            description: "Offline invoice generator - clients, invoices and PDF export, no account needed."
+            version: "1.0.2.0"
+          - app_dir: 19_EtsyCalc
+            exe_name: EtsyCalc
+            app_id: ChungTran.EtsyShopProfitCalculator
+            display_name: "Etsy Shop Profit Calculator"
+            description: "Etsy profit calculator - fees, break-even price and margin per item."
+            version: "1.0.2.0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,16 +143,33 @@ jobs:
           if (Test-Path "${{ matrix.app_dir }}/requirements.txt") { pip install -r "${{ matrix.app_dir }}/requirements.txt" }
       - name: Build exe with PyInstaller
         run: |
-          pyinstaller --onefile --windowed --name "${{ matrix.exe_name }}" --distpath dist --workpath build "${{ matrix.app_dir }}/app.py"
+          $extra = @()
+          if ("${{ matrix.extra_data }}") { $extra = @("--add-data", "${{ matrix.extra_data }}") }
+          pyinstaller --onefile --windowed --name "${{ matrix.exe_name }}" --distpath dist --workpath build @extra "${{ matrix.app_dir }}/app.py"
+      - name: Bundle ffmpeg (apps that need it)
+        if: matrix.ffmpeg == true
+        run: |
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-dl
+          New-Item -ItemType Directory -Force -Path stage | Out-Null
+          Copy-Item ffmpeg-dl/*/bin/ffmpeg.exe stage/
+          Copy-Item ffmpeg-dl/*/bin/ffprobe.exe stage/ -ErrorAction SilentlyContinue
+          @"
+          ffmpeg (https://ffmpeg.org) - GPL-licensed build from gyan.dev
+          (ffmpeg-release-essentials, 9.x). Bundled under the GPL; source at
+          https://github.com/GyanD/codexffmpeg. Run ffmpeg -version for the
+          full license text.
+          "@ | Set-Content stage/ffmpeg-license.txt -Encoding UTF8
       - name: Stage files
         run: |
           New-Item -ItemType Directory -Force -Path stage | Out-Null
           Copy-Item "dist/${{ matrix.exe_name }}.exe" stage/
           Copy-Item "${{ matrix.app_dir }}/sample_good.txt" stage/ -ErrorAction SilentlyContinue
           Copy-Item "${{ matrix.app_dir }}/sample_bad.txt" stage/ -ErrorAction SilentlyContinue
+          Copy-Item "${{ matrix.app_dir }}/samples" stage/samples -Recurse -ErrorAction SilentlyContinue
       - name: Pack MSIX (unsigned)
         run: |
-          .\00_MSIX_Packaging\build-msix.ps1 -StageDir stage -AppId "${{ matrix.app_id }}" -Publisher "${{ vars.STORE_PUBLISHER }}" -DisplayName "${{ matrix.display_name }}" -ExeName "${{ matrix.exe_name }}.exe" -Description "${{ matrix.description }}" -OutFile "${{ matrix.exe_name }}.msix"
+          .\00_MSIX_Packaging\build-msix.ps1 -StageDir stage -AppId "${{ matrix.app_id }}" -Publisher "${{ vars.STORE_PUBLISHER }}" -DisplayName "${{ matrix.display_name }}" -ExeName "${{ matrix.exe_name }}.exe" -Description "${{ matrix.description }}" -Version "${{ matrix.version }}" -OutFile "${{ matrix.exe_name }}.msix"
       - name: Upload MSIX
         uses: actions/upload-artifact@v4
         with:
