@@ -24,6 +24,7 @@ jobs:
   build:
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - app_dir: 03_EtsyQADesktop
@@ -149,16 +150,29 @@ jobs:
       - name: Bundle ffmpeg (apps that need it)
         if: matrix.ffmpeg == true
         run: |
-          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile ffmpeg.zip
+          # Primary: gyan.dev essentials build (pinned 9.x, GPL). It has
+          # returned 503 under load before (run #8, 02/12) — fall back to
+          # the BtbN GitHub release (GPL) so one flaky host cannot fail
+          # the build. Both zips unpack to <name>/bin/ffmpeg.exe.
+          $downloaded = $false
+          try {
+            Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile ffmpeg.zip
+            $downloaded = $true
+          } catch {
+            Write-Host "gyan.dev download failed, falling back to BtbN: $($_.Exception.Message)"
+          }
+          if (-not $downloaded) {
+            Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile ffmpeg.zip
+          }
           Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-dl
           New-Item -ItemType Directory -Force -Path stage | Out-Null
           Copy-Item ffmpeg-dl/*/bin/ffmpeg.exe stage/
           Copy-Item ffmpeg-dl/*/bin/ffprobe.exe stage/ -ErrorAction SilentlyContinue
           @"
-          ffmpeg (https://ffmpeg.org) - GPL-licensed build from gyan.dev
-          (ffmpeg-release-essentials, 9.x). Bundled under the GPL; source at
-          https://github.com/GyanD/codexffmpeg. Run ffmpeg -version for the
-          full license text.
+          ffmpeg (https://ffmpeg.org) - GPL-licensed build, bundled under
+          the GPL. Primary source: gyan.dev ffmpeg-release-essentials
+          (9.x); fallback: BtbN FFmpeg-Builds (github.com/BtbN/FFmpeg-Builds).
+          Run ffmpeg -version for the full license text.
           "@ | Set-Content stage/ffmpeg-license.txt -Encoding UTF8
       - name: Stage files
         run: |
