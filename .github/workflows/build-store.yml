@@ -1,8 +1,9 @@
-# build-store.yml — build .exe + unsigned .msix for all three apps on Windows.
+# build-store.yml — build .exe + unsigned .msix for all five apps on Windows.
 # HOW TO USE: copy this file to .github/workflows/build-store.yml in the repo
-# that holds 03_EtsyQADesktop/, 04_PhotoSorter/, 05_ShowNotesQADesktop/ and
-# 00_MSIX_Packaging/. Set the repo variable STORE_PUBLISHER to your Partner
-# Center Publisher ID (e.g. CN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).
+# that holds 03_EtsyQADesktop/, 04_PhotoSorter/, 05_ShowNotesQADesktop/,
+# 06_PDFToolkit/, 07_SRTFixer/ and 00_MSIX_Packaging/. Set the repo variable
+# STORE_PUBLISHER to your Partner Center Publisher ID (e.g.
+# CN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).
 # Run it from the Actions tab (workflow_dispatch) or push a tag v*.
 # Output: one .msix per app, as workflow artifacts. The Store signs on submission.
 name: Build Store packages
@@ -33,6 +34,16 @@ jobs:
             app_id: ChungTran.PodcastShowNotesQAChecker
             display_name: "Podcast Show Notes QA Checker"
             description: "Offline QA checker for podcast show notes."
+          - app_dir: 06_PDFToolkit
+            exe_name: PDFToolkit
+            app_id: ChungTran.OfflinePDFToolkitPro
+            display_name: "Offline PDF Toolkit Pro"
+            description: "Offline PDF toolkit - merge, split, optimize, extract text, rotate and QA-check PDFs."
+          - app_dir: 07_SRTFixer
+            exe_name: SRTFixer
+            app_id: ChungTran.SRTSubtitleFixer
+            display_name: "SRT Subtitle Fixer"
+            description: "Offline SRT/VTT subtitle checker and auto-fixer - 12 QA checks, one-click fixes, batch folder."
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -52,6 +63,7 @@ jobs:
           Copy-Item "dist/${{ matrix.exe_name }}.exe" stage/
           Copy-Item "${{ matrix.app_dir }}/sample_good.txt" stage/ -ErrorAction SilentlyContinue
           Copy-Item "${{ matrix.app_dir }}/sample_bad.txt" stage/ -ErrorAction SilentlyContinue
+          Copy-Item "${{ matrix.app_dir }}/samples" stage/samples -Recurse -ErrorAction SilentlyContinue
       - name: Pack MSIX (unsigned)
         run: |
           .\00_MSIX_Packaging\build-msix.ps1 -StageDir stage -AppId "${{ matrix.app_id }}" -Publisher "${{ vars.STORE_PUBLISHER }}" -DisplayName "${{ matrix.display_name }}" -ExeName "${{ matrix.exe_name }}.exe" -Description "${{ matrix.description }}" -OutFile "${{ matrix.exe_name }}.msix"
