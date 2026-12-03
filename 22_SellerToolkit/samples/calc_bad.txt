@@ -1,0 +1,9 @@
+Item: Resin Keychain - Sale
+Sale price: 12.00
+Shipping charged: 0
+Materials: 5.00
+Labor hours: 1
+Labor rate ($/h): 10
+Actual shipping cost: 4.00
+Offsite Ads (none/12/15): 12
+Target margin (%): 40

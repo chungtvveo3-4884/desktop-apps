@@ -1,0 +1,4 @@
+Transaction creation date,Transaction type,Payout ID,Order number,Item number,Item title,Quantity,Buyer name,Item subtotal,Shipping and handling,Sales tax collected by eBay,Seller collected tax,Transaction total,Transaction currency,Fee type,Fee amount
+2026-01-08,Sale,P1,12-12345-12345,123456789012,Vintage Lamp,1,Frank,49.99,8.50,4.00,0.00,62.49,USD,Final value fee,6.50
+2026-02-14,Sale,P2,12-12345-12346,123456789013,Brass Clock,1,Grace,89.99,0.00,7.20,0.00,97.19,USD,Final value fee,11.70
+2026-03-02,Refund,P3,12-12345-12345,123456789012,Vintage Lamp,1,Frank,-49.99,-8.50,-4.00,0.00,-62.49,USD,,0.00

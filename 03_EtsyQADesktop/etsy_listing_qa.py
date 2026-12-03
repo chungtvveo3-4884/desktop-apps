@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Etsy Listing QA Checker — sample v1.0 (offline, stdlib only).
+"""Etsy Listing QA Checker — sample v1.1.0 (offline, stdlib only).
 
 Checks a plain-text Etsy listing file against the rules Etsy actually
 enforces or documents: title length (max 140 characters), the 13-tag
 limit with 20 characters per tag, price/quantity sanity, and description
 hygiene (placeholders, external links, missing shipping info).
+
+v1.1.0: the listing format also accepts an optional
+"Real photo: <filename>" line naming the unedited photo of the actual
+item. The CLI engine only recognises the line (it does not read image
+files); the Desktop Edition uses it for its photo checks (E31-E34).
 
 Usage:
     python3 etsy_listing_qa.py listing.txt [--report report.txt]
@@ -17,6 +22,7 @@ Input format (plain text):
     Category: Home & Living > Candles
     Materials: soy wax, cotton wick
     Photos: 8
+    Real photo: IMG_1234.jpg
     Description:
     <free text, as many lines as you like>
 
@@ -44,9 +50,9 @@ DESC_MIN_WORDS = 50      # practical floor (advice, not an Etsy rule)
 PHOTOS_PRACTICAL = 5     # Etsy allows 10; below 5 listings convert poorly
 
 FIELDS = ("title", "tags", "price", "quantity", "category",
-          "materials", "photos")
+          "materials", "photos", "realphoto")
 FIELD_RE = re.compile(r"^(Title|Tags|Price|Quantity|Category|Materials"
-                      r"|Photos)\s*:\s*(.*)$", re.IGNORECASE)
+                      r"|Photos|Real\s*photo)\s*:\s*(.*)$", re.IGNORECASE)
 DESC_RE = re.compile(r"^Description\s*:\s*(.*)$", re.IGNORECASE)
 URL_RE = re.compile(r"https?://[^\s\)\]\}<>\"'']+|www\.[^\s\)\]\}<>\"'']+")
 PLACEHOLDER_RE = re.compile(
@@ -84,7 +90,8 @@ def check(path):
             continue
         m = FIELD_RE.match(line)
         if m:
-            name = m.group(1).lower()
+            # "Real photo" normalises to "realphoto" (spaces removed).
+            name = m.group(1).lower().replace(" ", "")
             if name in fields:
                 add("WARNING", "F01", i,
                     f"Duplicate '{m.group(1)}:' line — only the first "
@@ -95,7 +102,7 @@ def check(path):
             add("INFO", "F02", i,
                 "Unrecognised line before Description: — ignored. "
                 "Use Title:/Tags:/Price:/Quantity:/Category:/"
-                "Materials:/Photos: lines.")
+                "Materials:/Photos:/Real photo: lines.")
 
     # ---- Title checks ----
     if "title" not in fields:

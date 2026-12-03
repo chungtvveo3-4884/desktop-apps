@@ -1,0 +1,3 @@
+date,order-id,sku,asin,product-name,quantity,amount,reason,transaction-type
+2026-12-02,111-2223334-5556667,B08STICKER01,B08STICKER01,Vinyl Sticker Pack,1,2.98,Customer return,Reimbursement
+2026-11-30,113-4455667-9988776,B09CABLE99,B09CABLE99,USB-C Cable 2m,1,12.50,Customer return,Reimbursement

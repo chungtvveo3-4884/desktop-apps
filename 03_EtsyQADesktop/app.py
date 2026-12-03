@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Etsy Listing QA Checker — Desktop Edition (v1.0).
+"""Etsy Listing QA Checker — Desktop Edition (v1.1.0).
 
 A Windows desktop GUI around the verified offline engine
 (etsy_listing_qa.py, 31 checks, Python stdlib only).
@@ -9,9 +9,11 @@ What it does:
   * Every check is shown as one row: PASS / WARN / FAIL / INFO.
   * Free tier: the 10 core hard-rule checks (title/tag/price/quantity/
     photos/description presence and limits). Pro ($9.99 one-time):
-    all 36 checks — the other 21 engine checks plus 5 desktop-only
+    all 40 checks — the other 21 engine checks plus 5 desktop-only
     checks (image size, title/tag duplicates, risky words, link
-    liveness, image count).
+    liveness, image count) plus 4 photo-compliance checks (E31-E34:
+    original EXIF / real photo, AI-generator metadata, Etsy minimum
+    635 px, 1 MB upload warning).
   * Licence is an offline key file (licence.txt next to the app).
     No server, no account, no API. Keys are issued manually after
     purchase on Payhip.
@@ -20,6 +22,12 @@ The only network call the app ever makes is the optional link-liveness
 check (X04, Pro only): a HEAD request per URL in the description,
 5-second timeout. If the machine is offline, links are reported as
 "could not check" (warning), never as failures.
+
+Photo checks (E31-E34) only read image metadata and dimensions —
+they never edit, recompress or upscale an image, and they never
+invent EXIF data. They also cannot prove a photo is AI-generated:
+metadata is only a signal, and a stripped photo may still be real
+while an AI image may carry fake metadata. See README.md.
 
 Run:
     python app.py            (needs Python 3.8+; tkinter is stdlib)
@@ -45,7 +53,7 @@ except Exception:  # Pillow optional: image checks degrade gracefully
     _PILImage = None
 
 APP_TITLE = "Etsy Listing QA Checker"
-VERSION = "1.0"
+VERSION = "1.1.0"
 PRO_PRICE = "$9.99"
 
 # ---------------------------------------------------------------- licence
@@ -132,13 +140,25 @@ DESKTOP_CHECK_INFO = [
     ("X04", "Links in description respond (HEAD request)"),
     ("X05", "Image files added match the Photos: count"),
 ]
-ALL_CHECK_INFO = dict(ENGINE_CHECK_INFO + DESKTOP_CHECK_INFO)
+# Photo-compliance checks (v1.1.0, Pro only). Etsy (Oct 2026) requires
+# at least one unedited photo of the actual item on a real background,
+# and flags AI-looking images in the listing form. These checks read
+# metadata/dimensions only — they never prove a photo is AI-generated.
+PHOTO_CHECK_INFO = [
+    ("E31", "At least one real photo (original camera EXIF)"),
+    ("E32", "No photo stripped of EXIF or naming an AI generator"),
+    ("E33", "Every photo at least 635 px (Etsy minimum)"),
+    ("E34", "No photo over 1 MB (Etsy upload warning)"),
+]
+ALL_CHECK_INFO = dict(ENGINE_CHECK_INFO + DESKTOP_CHECK_INFO
+                      + PHOTO_CHECK_INFO)
 
 # Free tier = the 10 hard-rule (error-level) checks. Everything else is Pro.
 FREE_CODES = ["E01", "E02", "T01", "T02", "P01", "P02", "Q01", "Q02",
               "H01", "D01"]
 FREE_COUNT = len(FREE_CODES)          # 10
-TOTAL_COUNT = len(ENGINE_CHECK_INFO) + len(DESKTOP_CHECK_INFO)  # 36
+TOTAL_COUNT = (len(ENGINE_CHECK_INFO) + len(DESKTOP_CHECK_INFO)
+               + len(PHOTO_CHECK_INFO))  # 40
 
 _SEV_RANK = {"INFO": 1, "WARNING": 2, "ERROR": 3}
 _SEV_STATUS = {"ERROR": "FAIL", "WARNING": "WARN", "INFO": "INFO"}
@@ -161,8 +181,10 @@ def _parse_listing(text):
             desc_lines.append(line)
             continue
         m = engine.FIELD_RE.match(line)
-        if m and m.group(1).lower() not in fields:
-            fields[m.group(1).lower()] = m.group(2).strip()
+        if m and m.group(1).lower().replace(" ", "") not in fields:
+            # "Real photo" normalises to "realphoto" (spaces removed).
+            fields[m.group(1).lower().replace(" ", "")] = \
+                m.group(2).strip()
     return fields, "\n".join(desc_lines)
 
 
@@ -312,13 +334,283 @@ def _desktop_checks(fields, desc_text, images):
     }
 
 
+# ---- photo-compliance checks (v1.1.0, Pro) -------------------------------
+#
+# Etsy (listing rules updated Oct 2026) requires at least one unedited
+# photo of the actual item, and flags AI-looking images in the listing
+# form. These checks only read what the files already contain — EXIF /
+# text metadata, pixel dimensions, file size. They never edit an image,
+# never invent EXIF, never upscale. And they cannot prove a photo is
+# AI-generated: metadata is only a signal (a real photo often loses
+# its EXIF on export, and an AI image can carry faked metadata).
+# Every message says so where it matters.
+
+ETSY_PHOTO_MIN_PX = 635    # Etsy minimum image size (shortest side)
+ETSY_PHOTO_REC_PX = 2000   # Etsy recommends 2000 px or more
+ETSY_PHOTO_WARN_BYTES = 1 * 1024 * 1024  # Etsy warns files over 1 MB
+# EXIF tags that show a photo came from a camera, unedited.
+EXIF_ORIGINAL_TAGS = (271, 272, 306, 36867)  # Make, Model, DateTime,
+# DateTimeOriginal. Tags that only name software are NOT original EXIF.
+EXIF_TEXT_TAGS = (270, 271, 272, 305, 315)  # ImageDescription, Make,
+# Model, Software, Artist — searched for AI-generator markers.
+
+AI_GENERATOR_PATTERNS = [
+    (re.compile(r"midjourney", re.I), "Midjourney"),
+    (re.compile(r"dall[ \-·]?e", re.I), "DALL-E"),
+    (re.compile(r"stable diffusion", re.I), "Stable Diffusion"),
+    (re.compile(r"firefly", re.I), "Adobe Firefly"),
+    (re.compile(r"leonardo", re.I), "Leonardo"),
+    (re.compile(r"ideogram", re.I), "Ideogram"),
+    (re.compile(r"dreamstudio", re.I), "DreamStudio"),
+    (re.compile(r"nightcaf[eé]", re.I), "NightCafe"),
+    (re.compile(r"playground", re.I), "Playground"),
+    (re.compile(r"openai", re.I), "OpenAI"),
+    (re.compile(r"chatgpt", re.I), "ChatGPT"),
+    (re.compile(r"bing image creator|image creator", re.I),
+     "Bing Image Creator"),
+    (re.compile(r"ai[\- ]generated|generated with ai", re.I),
+     "AI-generated"),
+    (re.compile(r"\bimagen\b", re.I), "Imagen"),
+    (re.compile(r"\bflux\b", re.I), "Flux"),
+    (re.compile(r"\bgrok\b", re.I), "Grok"),
+    (re.compile(r"recraft", re.I), "Recraft"),
+    (re.compile(r"\bkrea\b", re.I), "Krea"),
+]
+
+HONEST_PHOTO_NOTE = ("Metadata is only a signal, not proof: a real "
+                     "photo often loses its EXIF on export, and an AI "
+                     "image can carry faked metadata. This check cannot "
+                     "prove a photo is AI-generated.")
+
+
+def _read_photo(path):
+    """Read one image file's facts. Never raises. Returns a dict:
+    ok, width, height, size_bytes, has_exif, has_original_exif,
+    generator_hits (list of names), error (message or None)."""
+    info = {"ok": False, "width": None, "height": None, "size_bytes": None,
+            "has_exif": False, "has_original_exif": False,
+            "generator_hits": [], "error": None}
+    try:
+        info["size_bytes"] = os.path.getsize(path)
+    except OSError as exc:
+        info["error"] = f"could not read this file ({exc})"
+        return info
+    if _PILImage is None:
+        info["error"] = "Pillow is not installed"
+        return info
+    try:
+        with _PILImage.open(path) as im:
+            info["width"], info["height"] = im.size
+            texts = []
+            try:
+                exif = im.getexif()
+            except Exception:  # noqa: BLE001 - unreadable EXIF = no EXIF
+                exif = {}
+            if exif:
+                info["has_exif"] = True
+                for tag in EXIF_ORIGINAL_TAGS:
+                    value = exif.get(tag)
+                    if value is not None and str(value).strip():
+                        info["has_original_exif"] = True
+                        break
+                for tag in EXIF_TEXT_TAGS:
+                    value = exif.get(tag)
+                    if value is not None and str(value).strip():
+                        texts.append(str(value))
+            try:
+                for value in (getattr(im, "info", {}) or {}).values():
+                    if isinstance(value, str) and value.strip():
+                        texts.append(value)
+            except Exception:  # noqa: BLE001 - info dict is best-effort
+                pass
+            if texts:
+                info["has_exif"] = True
+            for pattern, label in AI_GENERATOR_PATTERNS:
+                if any(pattern.search(t) for t in texts):
+                    info["generator_hits"].append(label)
+    except Exception as exc:  # noqa: BLE001 - unreadable file, not a crash
+        info["error"] = f"could not open this image file ({exc})"
+        return info
+    info["ok"] = True
+    return info
+
+
+def _check_e31(images, real_photo):
+    """At least one real photo: a photo that still carries original
+    camera EXIF. The seller may flag one image as the real photo
+    (filename via the 'Real photo:' listing line or the GUI field);
+    the flagged photo is then verified against EXIF + E33 + E34."""
+    if not images:
+        return ("INFO", "No listing images added — add images to check "
+                "for an unedited real photo (optional).")
+    if _PILImage is None:
+        return ("WARN", "Pillow is not installed, so photo EXIF was "
+                "not checked. Install Pillow to enable this check.")
+    if real_photo:
+        target = None
+        want = os.path.basename(real_photo).lower()
+        for path in images:
+            if os.path.basename(path).lower() == want:
+                target = path
+                break
+        if target is None:
+            return ("WARN", f"Real photo '{real_photo}' was flagged but "
+                    "that file was not added — add it to verify it.")
+        name = os.path.basename(target)
+        info = _read_photo(target)
+        if not info["ok"]:
+            return ("WARN", f"Real photo '{name}': {info['error']}.")
+        if (info["width"] is not None
+                and min(info["width"], info["height"])
+                < ETSY_PHOTO_MIN_PX):
+            return ("FAIL", f"Real photo '{name}' is "
+                    f"{info['width']}x{info['height']} px — below "
+                    f"Etsy's {ETSY_PHOTO_MIN_PX} px minimum. Pick a "
+                    "larger unedited photo of the actual item.")
+        if not info["has_original_exif"]:
+            return ("WARN", f"Real photo '{name}' carries no original "
+                    "camera EXIF — Etsy wants at least one unedited "
+                    "photo of the actual item, and a photo with no "
+                    "EXIF cannot show it is unedited. "
+                    + HONEST_PHOTO_NOTE)
+        if (info["size_bytes"] is not None
+                and info["size_bytes"] > ETSY_PHOTO_WARN_BYTES):
+            return ("WARN", f"Real photo '{name}' is over 1 MB "
+                    f"({info['size_bytes'] / 1048576:.1f} MB) — Etsy "
+                    "warns files over 1 MB may not finish uploading. "
+                    "Use a smaller export of the same photo.")
+        return ("PASS", f"Real photo '{name}' confirmed: original "
+                f"camera EXIF, {info['width']}x{info['height']} px, "
+                f"{info['size_bytes'] / 1024:.0f} KB.")
+    with_exif = []
+    for path in images:
+        info = _read_photo(path)
+        if info["ok"] and info["has_original_exif"]:
+            with_exif.append(os.path.basename(path))
+    if with_exif:
+        return ("PASS", "Photo(s) still carrying original camera EXIF "
+                "(a sign of an unedited real photo): "
+                + ", ".join(with_exif) + ".")
+    return ("WARN", "No photo still carries original camera EXIF — "
+            "Etsy requires at least one unedited photo of the actual "
+            "item. Export one photo straight from the camera/phone "
+            "without editing or re-saving it. " + HONEST_PHOTO_NOTE)
+
+
+def _check_e32(images):
+    """Per photo: stripped of all EXIF/metadata, or metadata naming an
+    AI generator. Both are warnings, never failures — metadata alone
+    cannot prove a photo is AI-generated."""
+    if not images:
+        return ("INFO", "No listing images added — add images to check "
+                "their metadata (optional).")
+    if _PILImage is None:
+        return ("WARN", "Pillow is not installed, so photo metadata "
+                "was not checked. Install Pillow to enable this check.")
+    notes, worst = [], "PASS"
+    for path in images:
+        name = os.path.basename(path)
+        info = _read_photo(path)
+        if not info["ok"]:
+            notes.append(f"{name}: {info['error']}.")
+            worst = "WARN"
+        elif info["generator_hits"]:
+            notes.append(f"{name}: metadata names "
+                         + ", ".join(info["generator_hits"])
+                         + " — Etsy flags AI-looking images in the "
+                         "listing form, so check this photo before "
+                         "publishing.")
+            worst = "WARN"
+        elif not info["has_exif"]:
+            notes.append(f"{name}: no EXIF/metadata at all — the file "
+                         "was stripped or exported without it, so "
+                         "nothing in the file shows it is unedited.")
+            worst = "WARN"
+        else:
+            notes.append(f"{name}: metadata present, no AI-generator "
+                         "marker found.")
+    return (worst, " ".join(notes) + " " + HONEST_PHOTO_NOTE)
+
+
+def _check_e33(images):
+    """Every photo at least 635 px on its shortest side (Etsy minimum);
+    under 2000 px is a warning (Etsy recommends 2000 px or more)."""
+    if not images:
+        return ("INFO", "No listing images added — add images to check "
+                "their size against Etsy's 635 px minimum (optional).")
+    if _PILImage is None:
+        return ("WARN", "Pillow is not installed, so image dimensions "
+                "were not checked. Install Pillow to enable this check.")
+    notes, worst = [], "PASS"
+    for path in images:
+        name = os.path.basename(path)
+        info = _read_photo(path)
+        if not info["ok"]:
+            notes.append(f"{name}: {info['error']}.")
+            worst = "WARN" if worst == "PASS" else worst
+            continue
+        side = min(info["width"], info["height"])
+        if side < ETSY_PHOTO_MIN_PX:
+            notes.append(f"{name}: {info['width']}x{info['height']} px "
+                         f"— below Etsy's {ETSY_PHOTO_MIN_PX} px "
+                         "minimum; Etsy may reject it.")
+            worst = "FAIL"
+        elif side < ETSY_PHOTO_REC_PX:
+            notes.append(f"{name}: {info['width']}x{info['height']} px "
+                         f"— under the {ETSY_PHOTO_REC_PX} px Etsy "
+                         "recommends for zoom.")
+            worst = "WARN" if worst != "FAIL" else worst
+        else:
+            notes.append(f"{name}: {info['width']}x{info['height']} px "
+                         "— OK.")
+    return (worst, " ".join(notes))
+
+
+def _check_e34(images):
+    """No photo over 1 MB — Etsy warns files over 1 MB may not finish
+    uploading. No Pillow needed: this check only reads file sizes."""
+    if not images:
+        return ("INFO", "No listing images added — add images to check "
+                "their file size against Etsy's 1 MB warning "
+                "(optional).")
+    notes, worst = [], "PASS"
+    for path in images:
+        name = os.path.basename(path)
+        try:
+            size = os.path.getsize(path)
+        except OSError as exc:
+            notes.append(f"{name}: could not read this file ({exc}).")
+            worst = "WARN"
+            continue
+        if size > ETSY_PHOTO_WARN_BYTES:
+            notes.append(f"{name}: {size / 1048576:.2f} MB — over 1 MB; "
+                         "Etsy warns large files may not finish "
+                         "uploading. Export a smaller JPEG.")
+            worst = "WARN"
+        else:
+            notes.append(f"{name}: {size / 1024:.0f} KB — OK.")
+    return (worst, " ".join(notes))
+
+
+def _photo_checks(images, real_photo):
+    return {
+        "E31": _check_e31(images, real_photo),
+        "E32": _check_e32(images),
+        "E33": _check_e33(images),
+        "E34": _check_e34(images),
+    }
+
+
 # ---- main check runner ----------------------------------------------------
 
-def run_checks(text, images=None, pro=False):
+def run_checks(text, images=None, pro=False, real_photo=None):
     """Run the checks on listing text. Returns a list of rows:
     {"code", "label", "status", "message"} in display order.
     Status is PASS / WARN / FAIL / INFO. Score counts PASS and INFO
-    as passed; WARN and FAIL are not passed."""
+    as passed; WARN and FAIL are not passed.
+    real_photo: filename of the seller-flagged real photo (or None).
+    It may also come from a "Real photo:" line in the listing text;
+    the explicit argument wins."""
     images = images or []
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False,
                                      encoding="utf-8") as tmp:
@@ -352,6 +644,12 @@ def run_checks(text, images=None, pro=False):
         fields, desc_text = _parse_listing(text)
         for code, _label in DESKTOP_CHECK_INFO:
             status, message = _desktop_checks(fields, desc_text, images)[code]
+            rows.append({"code": code, "label": ALL_CHECK_INFO[code],
+                         "status": status, "message": message})
+        flag = (real_photo.strip() if real_photo else None) \
+            or fields.get("realphoto") or None
+        for code, _label in PHOTO_CHECK_INFO:
+            status, message = _photo_checks(images, flag)[code]
             rows.append({"code": code, "label": ALL_CHECK_INFO[code],
                          "status": status, "message": message})
     return rows
@@ -477,21 +775,23 @@ def main():
     top.pack(fill="x")
     ttk.Label(top, text=APP_TITLE,
               font=("TkDefaultFont", 14, "bold")).pack(side="left")
-    tier_var = tk.StringVar(value="Pro — all 36 checks"
+    tier_var = tk.StringVar(value="Pro — all 40 checks"
                             if pro else "Free — 10 core checks")
     ttk.Label(top, textvariable=tier_var).pack(side="left", padx=12)
 
     def refresh_tier():
         state["pro"] = is_pro()
-        tier_var.set("Pro — all 36 checks" if state["pro"]
+        tier_var.set("Pro — all 40 checks" if state["pro"]
                      else "Free — 10 core checks")
 
     def buy_pro():
         messagebox.showinfo(
             "Upgrade to Pro — $9.99 one-time",
-            "Pro unlocks all 36 checks (21 more listing checks + "
+            "Pro unlocks all 40 checks (21 more listing checks + "
             "5 desktop checks: image size, title/tag duplicates, "
-            "risky words, link liveness, image count).\n\n"
+            "risky words, link liveness, image count — plus 4 photo "
+            "checks: original EXIF / real photo, AI-generator "
+            "metadata, Etsy 635 px minimum, 1 MB upload warning).\n\n"
             "Buy Pro for $9.99 (one-time, no subscription) on Payhip "
             "(BlueTran shop — search 'Etsy Listing QA Checker "
             "Desktop Edition'). After purchase you receive a licence "
@@ -511,7 +811,7 @@ def main():
                 f.write(key.strip().upper() + "\n")
             refresh_tier()
             messagebox.showinfo("Licence accepted",
-                                "Pro unlocked — all 36 checks are now "
+                                "Pro unlocked — all 40 checks are now "
                                 "available. Run 'Check Listing' again.")
         else:
             messagebox.showerror(
@@ -598,6 +898,20 @@ def main():
                command=clear_all).pack(side="left", padx=2)
     ttk.Label(root, textvariable=images_var,
               padding=(8, 0)).pack(anchor="w")
+    real_frame = ttk.Frame(root, padding=(8, 0))
+    real_frame.pack(fill="x")
+    ttk.Label(real_frame,
+              text="Real photo (optional):").pack(side="left")
+    real_entry = ttk.Entry(real_frame, width=28)
+    real_entry.pack(side="left", padx=4)
+    ttk.Label(real_frame,
+              text="Filename of the unedited photo of the actual item "
+              "(e.g. IMG_1234.jpg).").pack(side="left")
+    ttk.Label(root,
+              text="Photo checks (E31–E34, Pro) only advise in words — "
+              "the app never edits your images, never invents EXIF, "
+              "and never upscales.",
+              padding=(8, 0)).pack(anchor="w")
 
     # -- check button + score ------------------------------------------------
     check_frame = ttk.Frame(root, padding=8)
@@ -613,7 +927,8 @@ def main():
             return
         try:
             rows = run_checks(text, images=state["images"],
-                              pro=state["pro"])
+                              pro=state["pro"],
+                              real_photo=real_entry.get().strip() or None)
         except Exception as exc:  # noqa: BLE001 - engine errors surface here
             messagebox.showerror("Check failed", str(exc))
             return
@@ -683,7 +998,7 @@ def main():
                command=lambda: export("txt")).pack(side="left", padx=2)
     if not state["pro"]:
         ttk.Label(export_frame,
-                  text="Free tier: 10 core checks. Pro unlocks all 36.",
+                  text="Free tier: 10 core checks. Pro unlocks all 40.",
                   padding=(12, 0)).pack(side="left")
 
     status_var = tk.StringVar(value="Ready.")
@@ -691,18 +1006,34 @@ def main():
               padding=4).pack(fill="x", side="bottom")
 
     # -- screenshot demo mode (for Store screenshots; not part of normal use)
-    # Usage: python app.py --screenshot out.png [sample_good.txt|sample_bad.txt]
-    # Needs mss (pip install mss) and an X server (e.g. Xvfb on Linux).
+    # Usage: python app.py --screenshot out.png [sample] [image ...]
+    # Extra args after the sample are listing image paths to add, so the
+    # photo checks (E31-E34) have something to show. Needs mss
+    # (pip install mss) and an X server (e.g. Xvfb on Linux).
     if "--screenshot" in sys.argv:
         _idx = sys.argv.index("--screenshot")
         _out = sys.argv[_idx + 1]
         _sample = (sys.argv[_idx + 2] if len(sys.argv) > _idx + 2
                    else "sample_good.txt")
+        _demo_images = [p for p in sys.argv[_idx + 3:]
+                        if os.path.isfile(p)]
         root.geometry("1280x800")
 
         def _demo():
             load_sample(_sample, _sample)
+            if _demo_images:
+                state["images"] = _demo_images
+                images_var.set(
+                    f"{len(_demo_images)} image file(s) added: "
+                    + ", ".join(os.path.basename(p)
+                                for p in _demo_images))
             do_check()
+            # Scroll the results table to the last row so the newest
+            # checks (E31-E34, at the end of the list) are visible in
+            # the screenshot. Harmless for short (10-row) free tables.
+            _kids = tree.get_children()
+            if _kids:
+                tree.see(_kids[-1])
             root.after(600, _grab)
 
         def _grab():

@@ -1,4 +1,4 @@
-# Etsy Listing QA Checker — Desktop Edition v1.0
+# Etsy Listing QA Checker — Desktop Edition v1.1.0
 
 Check your Etsy listing before you publish — offline, in seconds, in a
 Windows desktop app. Paste your title, tags, price, quantity, category
@@ -10,7 +10,7 @@ PASS / WARN / FAIL / INFO, plus a score bar and an exportable report.
 | Tier | Checks | Price |
 |---|---|---|
 | **Free** | 10 core checks — the hard Etsy rules (title ≤140 chars, ≤13 tags, ≤20 chars/tag, price/quantity present and valid, at least one photo, description present) | $0 |
-| **Pro** | All **36 checks** — the other 21 listing checks plus 5 desktop-only checks (image size, title/tag duplicates, risky words, link liveness, image count) | **$9.99 one-time** (no subscription) |
+| **Pro** | All **40 checks** — the other 21 listing checks plus 5 desktop-only checks (image size, title/tag duplicates, risky words, link liveness, image count) plus 4 photo-compliance checks (E31–E34, new in v1.1.0) | **$9.99 one-time** (no subscription) |
 
 Pro is unlocked with an offline licence key. Buy Pro on Payhip
 (BlueTran shop — search "Etsy Listing QA Checker Desktop Edition"),
@@ -23,12 +23,16 @@ Licence key format: `ETSYPRO-` followed by 8 hex characters
 is a multiple of 16. This is a simple offline check by design — it
 stops a mistyped or random string, it is not DRM.
 
-## The 36 checks
+**v1.1.0 is a free update for Pro v1 owners — v1 keys (`ETSYPRO-`)
+keep working; no new purchase.**
 
-31 come from the verified CLI engine (`etsy_listing_qa.py`, unchanged):
-title (E01–E06), tags (T01–T06), price (P01–P04), quantity (Q01–Q02),
+## The 40 checks
+
+31 come from the verified CLI engine (`etsy_listing_qa.py`): title
+(E01–E06), tags (T01–T06), price (P01–P04), quantity (Q01–Q02),
 category (C01), materials (M01), photos (H01–H04), description
-(D01–D05), field format (F01–F02). See the engine README in
+(D01–D05), field format (F01–F02). The v1.1.0 engine also recognises
+an optional `Real photo:` line (see below). See the engine README in
 `../02_EtsyListingQAChecker/README.md` for the full table.
 
 5 desktop-only checks (Pro):
@@ -40,6 +44,17 @@ category (C01), materials (M01), photos (H01–H04), description
 | X03 | Risky claim words (cure, guaranteed, FDA, …) | WARN — check Etsy's prohibited-items policy |
 | X04 | Links in the description respond (HEAD request) | WARN if a link is dead or cannot be checked; **never FAIL** |
 | X05 | Image files added match the `Photos:` count | WARN on mismatch |
+
+4 photo-compliance checks (Pro, new in v1.1.0 — Etsy listing rules,
+Oct 2026: at least one unedited photo of the actual item; Etsy flags
+AI-looking images in the listing form):
+
+| Code | Check | Result |
+|---|---|---|
+| E31 | At least one real photo (original camera EXIF) | WARN if no photo still carries original EXIF. Flag one photo as the real photo — with a `Real photo: <filename>` line or the "Real photo" field in the app — and E31 verifies that photo against EXIF + E33 + E34, passing only if all three hold |
+| E32 | No photo stripped of EXIF or naming an AI generator | WARN per photo: metadata names a known AI generator (Midjourney, DALL-E, Stable Diffusion, Firefly, …), or the file carries no metadata at all |
+| E33 | Every photo at least 635 px (Etsy minimum) | FAIL below 635 px on the shortest side; WARN below the 2000 px Etsy recommends |
+| E34 | No photo over 1 MB (Etsy upload warning) | WARN — Etsy warns files over 1 MB may not finish uploading |
 
 X04 is the **only** network call the app ever makes: one HEAD request
 per distinct URL in the description, 5-second timeout. If the machine
@@ -54,7 +69,8 @@ python3 test_desktop.py  # headless tests (no display needed)
 ```
 
 Optional: `pip install -r requirements.txt` (Pillow, for the X01
-image-dimensions check).
+image-dimensions check and the E31–E33 photo checks; E34 needs no
+Pillow — it only reads file sizes).
 
 Input format (same as the CLI tool):
 
@@ -66,9 +82,14 @@ Quantity: 10
 Category: Home & Living > Candles
 Materials: soy wax, cotton wick
 Photos: 8
+Real photo: IMG_1234.jpg
 Description:
 <free text, as many lines as you like>
 ```
+
+`Real photo:` is optional (v1.1.0): the filename of the unedited
+photo of the actual item. The app also has a "Real photo" field next
+to "Add Images..." — either way, E31 verifies that photo.
 
 You can also import a `.txt` file in this format, or a `.csv` with
 columns Title / Tags / Price / Quantity / Category / Materials /
@@ -124,5 +145,13 @@ the Microsoft Store build below avoids that.
   140 characters per title, 13 tags, 20 characters per tag.
 - The X03 risky-words list is a warning heuristic, not a legal ruling
   — always read Etsy's current prohibited-items policy before listing.
+- Photo checks (E31–E34) **cannot prove a photo is AI-generated**:
+  they only read metadata, dimensions and file size. A real photo
+  often loses its EXIF on export, and an AI image can carry faked
+  metadata. The value is the checklist plus the EXIF confirmation,
+  not a verdict.
+- Photo checks only advise in words. The app **never edits an image,
+  never invents EXIF data, and never upscales** — there is no image
+  auto-fix, by design.
 - Licence keys are a simple offline checksum, not DRM; a determined
   user can forge one. That is accepted for a $9.99 offline tool.

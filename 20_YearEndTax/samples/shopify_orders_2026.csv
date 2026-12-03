@@ -1,0 +1,5 @@
+Name,Email,Financial Status,Paid at,Fulfillment Status,Fulfilled at,Accepts Marketing,Currency,Subtotal,Shipping,Taxes,Discount Codes,Discount Amount,Tax 1 Name,Tax 1 Value,Tax 2 Name,Tax 2 Value,Lineitem name,Lineitem quantity,Lineitem price,Lineitem compare at price,Lineitem sku,Lineitem requires shipping,Lineitem taxable,Lineitem fulfillment status,Billing Name
+#1001,a@example.com,paid,2026-01-15 10:00:00 -0500,fulfilled,2026-01-16 09:00:00 -0500,yes,USD,29.99,5.00,2.40,,0.00,State Tax,2.40,,,Ceramic Mug Blue,1,29.99,,MUG-BLUE,true,true,fulfilled,Alice
+#1002,b@example.com,paid,2026-02-20 11:00:00 -0500,fulfilled,2026-02-21 09:00:00 -0500,yes,USD,59.99,8.00,4.80,,0.00,State Tax,4.80,,,Vase Set,1,59.99,,VASE-SET,true,true,fulfilled,Bob
+#1002,b@example.com,paid,2026-02-20 11:00:00 -0500,fulfilled,2026-02-21 09:00:00 -0500,yes,USD,59.99,8.00,4.80,,0.00,State Tax,4.80,,,Gift Wrap,1,0.00,,WRAP,true,false,fulfilled,Bob
+#1003,c@example.com,refunded,2026-03-05 09:00:00 -0500,fulfilled,2026-03-06 09:00:00 -0500,no,USD,-29.99,-5.00,-2.40,,0.00,State Tax,-2.40,,,Ceramic Mug Blue,1,-29.99,,MUG-BLUE,true,true,fulfilled,Carol

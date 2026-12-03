@@ -1,0 +1,2 @@
+# No third-party dependencies — Python standard library only.
+# (mss is test-only, for screenshots; install it in a venv.)

@@ -1,6 +1,7 @@
 # Etsy Listing QA Checker — Desktop Edition
 # The app itself is Python 3 standard library only (tkinter GUI + the
 # stdlib engine). Pillow is the only optional dependency: it powers the
-# X01 image size/dimensions check. Without Pillow the app still runs;
-# X01 just reports "not checked".
+# X01 image size/dimensions check and the E31-E33 photo checks
+# (E34 needs no Pillow — it only reads file sizes). Without Pillow the
+# app still runs; X01/E31/E32/E33 just report "not checked".
 Pillow>=10.0

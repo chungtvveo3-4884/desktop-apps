@@ -1,0 +1,59 @@
+{
+  "business": {
+    "name": "Northvale Studio",
+    "email": "hello@northvale.example",
+    "address": "12 Market Street, Springfield",
+    "phone": "+1 555-014-2200",
+    "logo_text": "Northvale Studio",
+    "signature_text": "A. North, Northvale Studio"
+  },
+  "customers": [
+    {
+      "id": "C001",
+      "name": "Acme Corp",
+      "email": "billing@acme.example",
+      "address": "48 Industrial Way, Rivertown"
+    },
+    {
+      "id": "C002",
+      "name": "Bella's Bakery",
+      "email": "orders@bellas.example",
+      "address": "7 Rose Lane, Old Town"
+    }
+  ],
+  "invoices": [
+    {
+      "number": "INV-0001",
+      "date": "2026-12-02",
+      "due_date": "2027-01-01",
+      "customer_id": "C001",
+      "currency": "USD",
+      "tax_rate": "10",
+      "items": [
+        {
+          "description": "Logo design — primary + 2 variants",
+          "qty": "1",
+          "unit_price": "450.00",
+          "tax_rate": "10"
+        },
+        {
+          "description": "Brand guidelines document (24 pages)",
+          "qty": "1",
+          "unit_price": "300.00",
+          "tax_rate": "10"
+        },
+        {
+          "description": "Social media templates (12 pieces)",
+          "qty": "12",
+          "unit_price": "25.00",
+          "tax_rate": "10"
+        }
+      ],
+      "notes": "Payment by bank transfer within 30 days. Thank you!",
+      "status": "Unpaid",
+      "template": "classic"
+    }
+  ],
+  "next_number": 2,
+  "next_customer": 3
+}

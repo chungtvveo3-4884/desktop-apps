@@ -1,0 +1,7 @@
+Sale Date,Order ID,Buyer User ID,Buyer Name,Item Name,Item Price,Quantity,Currency,Shipping,Sales Tax,Order Total
+01/05/2026,1001,buyer1,Alice,Ceramic Mug - Blue,29.99,1,USD,5.00,2.40,37.39
+01/12/2026,1002,buyer2,Bob,Ceramic Mug - Red,34.99,1,USD,5.00,2.80,42.79
+02/03/2026,1003,buyer3,Carol,Vase Set,59.99,1,USD,8.00,4.80,72.79
+02/20/2026,1001,buyer1,Alice,Ceramic Mug - Blue,-29.99,1,USD,-5.00,-2.40,-37.39
+03/08/2026,1004,buyer4,Dan,Plate Set,49.98,1,USD,6.00,4.00,59.98
+03/15/2026,1005,buyer5,Erin,Ceramic Mug - Blue,29.99,1,USD,5.00,2.40,37.39

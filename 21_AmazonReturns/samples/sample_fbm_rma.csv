@@ -1,0 +1,4 @@
+order_id,sku,item_name,order_value,request_date,received_date,label_cost,return_reason,status
+111-2223334-5556667,B08STICKER01,Vinyl Sticker Pack,2.98,2026-12-01,,7.33,Changed mind,awaiting_label
+112-7654321-0099887,B07MUG1234,Handmade Ceramic Mug,29.99,2026-11-28,,7.33,Item arrived damaged,awaiting_label
+113-4455667-9988776,B09CABLE99,USB-C Cable 2m,12.50,2026-11-24,2026-11-29,7.33,Wrong item sent,item_received

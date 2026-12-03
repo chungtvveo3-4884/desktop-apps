@@ -1,0 +1,7 @@
+Date,Type,Title,Info,Currency,Amount,Fees & Taxes,Net
+2026-01-05,Sale,Ceramic Mug - Blue,Order #1001,USD,37.39,4.30,33.09
+2026-01-12,Sale,Ceramic Mug - Red,Order #1002,USD,42.79,4.92,37.87
+2026-02-03,Sale,Vase Set,Order #1003,USD,72.79,8.37,64.42
+2026-02-20,Refund,Ceramic Mug - Blue,Order #1001,USD,-37.39,0.00,-37.39
+2026-03-08,Sale,Plate Set,Order #1004,USD,59.98,6.90,53.08
+2026-03-15,Sale,Ceramic Mug - Blue,Order #1005,USD,37.39,4.30,33.09

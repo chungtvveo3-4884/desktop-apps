@@ -1,0 +1,5 @@
+order-id,return-date,sku,asin,fnsku,item-name,quantity,return-reason,return-comments,disposition
+111-2223334-5556667,2026-12-01,B08STICKER01,B08STICKER01,X001STICKER,Vinyl Sticker Pack,1,Changed mind,,Sellable
+112-7654321-0099887,2026-11-27,B07MUG1234,B07MUG1234,X001MUG1234,Handmade Ceramic Mug,1,Item arrived damaged,Cracked in transit,Customer damaged
+113-4455667-9988776,2026-11-25,B09CABLE99,B09CABLE99,X001CABLE99,USB-C Cable 2m,1,Wrong item sent,,Sellable
+114-5566778-1122334,2026-11-20,B10LAMP777, B10LAMP777,X001LAMP777,Desk Lamp,1,Defective,Does not turn on,Defective
