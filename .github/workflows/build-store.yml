@@ -150,6 +150,12 @@ jobs:
             display_name: "Seller Toolkit"
             description: "Eight seller tools in one app - listing QA, image resizing, CSV, invoices and profit math."
             version: "1.0.3.0"
+          - app_dir: 24_ShiftScheduler
+            exe_name: ShiftScheduler
+            app_id: ChungTran.OfflineShiftSchedulerforSmallShops
+            display_name: "Offline Shift Scheduler for Small Shops"
+            description: "Build your shop's weekly rota offline - staff, shifts and conflict warnings in one window, no account, no subscription."
+            version: "1.0.2.0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

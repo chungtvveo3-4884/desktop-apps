@@ -1,0 +1,250 @@
+{
+  "business": {
+    "name": "Bean & Leaf Cafe"
+  },
+  "locations": [
+    {
+      "id": "L01",
+      "name": "Main Street"
+    }
+  ],
+  "staff": [
+    {
+      "id": "S01",
+      "name": "Ana",
+      "role": "Barista",
+      "max_hours": 40
+    },
+    {
+      "id": "S02",
+      "name": "Ben",
+      "role": "Barista",
+      "max_hours": 40
+    },
+    {
+      "id": "S03",
+      "name": "Carla",
+      "role": "Cashier",
+      "max_hours": 30
+    },
+    {
+      "id": "S04",
+      "name": "Dan",
+      "role": "Cook",
+      "max_hours": 40
+    },
+    {
+      "id": "S05",
+      "name": "Ella",
+      "role": "Manager",
+      "max_hours": 40
+    }
+  ],
+  "templates": [
+    {
+      "id": "T01",
+      "name": "Morning",
+      "start": "08:00",
+      "end": "12:00",
+      "min_staff": 2,
+      "color": "#1f77b4"
+    },
+    {
+      "id": "T02",
+      "name": "Afternoon",
+      "start": "12:00",
+      "end": "16:00",
+      "min_staff": 1,
+      "color": "#2ca02c"
+    },
+    {
+      "id": "T03",
+      "name": "Evening",
+      "start": "16:00",
+      "end": "20:00",
+      "min_staff": 1,
+      "color": "#d62728"
+    },
+    {
+      "id": "T04",
+      "name": "Night",
+      "start": "20:00",
+      "end": "00:00",
+      "min_staff": 0,
+      "color": "#9467bd"
+    }
+  ],
+  "assignments": [
+    {
+      "staff_id": "S01",
+      "date": "2026-12-07",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S02",
+      "date": "2026-12-07",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S03",
+      "date": "2026-12-07",
+      "template_id": "T02",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S04",
+      "date": "2026-12-07",
+      "template_id": "T03",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S02",
+      "date": "2026-12-08",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S03",
+      "date": "2026-12-08",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S04",
+      "date": "2026-12-08",
+      "template_id": "T02",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S05",
+      "date": "2026-12-08",
+      "template_id": "T03",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S01",
+      "date": "2026-12-09",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S04",
+      "date": "2026-12-09",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S05",
+      "date": "2026-12-09",
+      "template_id": "T02",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S02",
+      "date": "2026-12-09",
+      "template_id": "T03",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S02",
+      "date": "2026-12-10",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S05",
+      "date": "2026-12-10",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S01",
+      "date": "2026-12-10",
+      "template_id": "T02",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S03",
+      "date": "2026-12-10",
+      "template_id": "T03",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S01",
+      "date": "2026-12-11",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S03",
+      "date": "2026-12-11",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S02",
+      "date": "2026-12-11",
+      "template_id": "T02",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S01",
+      "date": "2026-12-11",
+      "template_id": "T03",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S04",
+      "date": "2026-12-12",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S05",
+      "date": "2026-12-12",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S03",
+      "date": "2026-12-12",
+      "template_id": "T02",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S05",
+      "date": "2026-12-12",
+      "template_id": "T03",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S02",
+      "date": "2026-12-13",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S04",
+      "date": "2026-12-13",
+      "template_id": "T01",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S04",
+      "date": "2026-12-13",
+      "template_id": "T02",
+      "location_id": "L01"
+    },
+    {
+      "staff_id": "S01",
+      "date": "2026-12-13",
+      "template_id": "T03",
+      "location_id": "L01"
+    }
+  ],
+  "next_staff": 6,
+  "next_location": 2,
+  "next_template": 5
+}
