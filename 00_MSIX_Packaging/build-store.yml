@@ -32,19 +32,19 @@ jobs:
             app_id: ChungTran.EtsyListingQAChecker
             display_name: "Etsy Listing QA Checker"
             description: "Offline Etsy listing checker - 40 checks before you publish."
-            version: "1.1.0.0"
+            version: "1.1.1.0"
           - app_dir: 04_PhotoSorter
             exe_name: PhotoSorterDuplicateCleaner
             app_id: ChungTran.PhotoSorterDuplicateCleaner
             display_name: "Photo Sorter + Duplicate Cleaner"
             description: "Offline photo sorter and duplicate cleaner with safe undo."
-            version: "1.1.0.0"
+            version: "1.1.1.0"
           - app_dir: 05_ShowNotesQADesktop
             exe_name: ShowNotesQAChecker
             app_id: ChungTran.PodcastShowNotesQAChecker
             display_name: "Podcast Show Notes QA Checker"
             description: "Offline QA checker for podcast show notes."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 06_PDFToolkit
             exe_name: PDFToolkit
             app_id: ChungTran.OfflinePDFToolkitPro
@@ -56,38 +56,38 @@ jobs:
             app_id: ChungTran.SRTSubtitleFixer
             display_name: "SRT Subtitle Fixer"
             description: "Offline SRT/VTT subtitle checker and auto-fixer - 12 QA checks, one-click fixes, batch folder."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 08_AmazonQA
             exe_name: AmazonQA
             app_id: ChungTran.AmazonListingQAChecker
             display_name: "Amazon Listing QA Checker"
             description: "Offline Amazon listing checker - 30 rules for titles, bullets, description and search terms."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 09_EbayQA
             exe_name: EbayQA
             app_id: ChungTran.EbayListingQAChecker
             display_name: "eBay Listing QA Checker"
             description: "Offline eBay listing checker - 30 rules for title, subtitle, item specifics, description and photos."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 10_ImageResizer
             exe_name: ImageResizer
             app_id: ChungTran.MarketplaceImageResizer
             display_name: "Marketplace Image Resizer"
             description: "Offline marketplace image resizer - per-marketplace export presets for Amazon, eBay, Etsy, Shopify and Walmart."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 11_VideoTrimmer
             exe_name: VideoTrimmer
             app_id: ChungTran.SimpleLosslessVideoTrimmer
             display_name: "Simple Lossless Video Trimmer"
             description: "Offline lossless video trimmer - cut, merge and extract audio without re-encoding."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
             ffmpeg: true
           - app_dir: 12_LoudnessFixer
             exe_name: LoudnessFixer
             app_id: ChungTran.PodcastLoudnessFixer
             display_name: "Podcast Loudness Fixer"
             description: "Offline podcast loudness normalizer -16 LUFS stereo, -19 LUFS mono, true peak -1 dBTP."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
             ffmpeg: true
           - app_dir: 13_HeicConverter
             exe_name: HeicConverter
@@ -100,56 +100,56 @@ jobs:
             app_id: ChungTran.CsvSplitterCleaner
             display_name: "CSV Splitter & Cleaner"
             description: "Offline CSV splitter and cleaner for sellers - split by marketplace preset, fix encoding, remove duplicates."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 15_ShopifyQA
             exe_name: ShopifyQA
             app_id: ChungTran.ShopifyProductQAChecker
             display_name: "Shopify Product QA Checker"
             description: "Offline Shopify product CSV checker - 35 checks for titles, SEO, pricing, variants and images."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 16_WindowPin
             exe_name: WindowPin
             app_id: ChungTran.WindowPinPip
             display_name: "Window Pin + PiP"
             description: "Pin any window always on top, picture-in-picture, opacity and click-through."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 17_PdfFiller
             exe_name: PdfFiller
             app_id: ChungTran.PdfFormFillerSigner
             display_name: "PDF Form Filler & Signer"
             description: "Offline PDF form filler and signer - fill AcroForm fields, type or draw a signature."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
             extra_data: "17_PdfFiller/fonts;fonts"
           - app_dir: 18_InvoiceGen
             exe_name: InvoiceGen
             app_id: ChungTran.OfflineInvoiceGenerator
             display_name: "Offline Invoice Generator"
             description: "Offline invoice generator - clients, invoices and PDF export, no account needed."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 19_EtsyCalc
             exe_name: EtsyCalc
             app_id: ChungTran.EtsyShopProfitCalculator
             display_name: "Etsy Shop Profit Calculator"
             description: "Etsy profit calculator - fees, break-even price and margin per item."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 20_YearEndTax
             exe_name: YearEndTax
             app_id: ChungTran.Year-EndSalesTaxSummary
             display_name: "Year-End Sales & Tax Summary"
             description: "Year-end sales and tax summary across Etsy, Amazon, eBay and Shopify - totals, fees, refunds, 1099-K check."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 21_AmazonReturns
             exe_name: AmazonReturns
             app_id: ChungTran.AmazonReturnsTracker
             display_name: "Amazon Returns Tracker"
             description: "Amazon return deadline tracker - 7-day label clock, 4-day refund clock, 30-day SAFE-T window, FBA reimbursements."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
           - app_dir: 22_SellerToolkit
             exe_name: SellerToolkit
             app_id: ChungTran.SellerToolkit
             display_name: "Seller Toolkit"
             description: "Eight seller tools in one app - listing QA, image resizing, CSV, invoices and profit math."
-            version: "1.0.2.0"
+            version: "1.0.3.0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -199,6 +199,7 @@ jobs:
           Copy-Item "${{ matrix.app_dir }}/sample_good.txt" stage/ -ErrorAction SilentlyContinue
           Copy-Item "${{ matrix.app_dir }}/sample_bad.txt" stage/ -ErrorAction SilentlyContinue
           Copy-Item "${{ matrix.app_dir }}/samples" stage/samples -Recurse -ErrorAction SilentlyContinue
+          Copy-Item "${{ matrix.app_dir }}/Assets" stage/Assets -Recurse -ErrorAction SilentlyContinue
       - name: Pack MSIX (unsigned)
         run: |
           .\00_MSIX_Packaging\build-msix.ps1 -StageDir stage -AppId "${{ matrix.app_id }}" -Publisher "${{ vars.STORE_PUBLISHER }}" -DisplayName "${{ matrix.display_name }}" -ExeName "${{ matrix.exe_name }}.exe" -Description "${{ matrix.description }}" -Version "${{ matrix.version }}" -OutFile "${{ matrix.exe_name }}.msix"
