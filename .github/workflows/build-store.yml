@@ -134,7 +134,7 @@ jobs:
             version: "1.0.2.0"
           - app_dir: 20_YearEndTax
             exe_name: YearEndTax
-            app_id: ChungTran.YearEndSalesTaxSummary
+            app_id: ChungTran.Year-EndSalesTaxSummary
             display_name: "Year-End Sales & Tax Summary"
             description: "Year-end sales and tax summary across Etsy, Amazon, eBay and Shopify - totals, fees, refunds, 1099-K check."
             version: "1.0.2.0"
