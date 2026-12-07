@@ -1,0 +1,5 @@
+# Podcast Audiogram Maker — stdlib only (tkinter + subprocess).
+# ffmpeg is bundled by the MSIX workflow (same ffmpeg step as
+# VideoTrimmer / LoudnessFixer); no Python packages needed.
+# mss is only needed to take Store screenshots (tests/shoot.py),
+# never at runtime.

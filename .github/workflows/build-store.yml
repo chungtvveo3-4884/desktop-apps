@@ -162,6 +162,14 @@ jobs:
             display_name: "Returns Watcher for Walmart"
             description: "Watch every SKU's seller-fault return rate before Walmart's item-level enforcement flags it - offline, no subscription."
             version: "1.0.2.0"
+          - app_dir: 26_PodcastAudiogram
+            exe_name: AudiogramMaker
+            app_id: ChungTran.PodcastAudiogramMaker
+            display_name: "Podcast Audiogram Maker"
+            description: "Turn podcast audio into scroll-stopping 9:16 videos with animated waveforms - offline, batch render, no watermark."
+            version: "1.0.2.0"
+            ffmpeg: true
+            extra_data: "26_PodcastAudiogram/fonts;fonts"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
