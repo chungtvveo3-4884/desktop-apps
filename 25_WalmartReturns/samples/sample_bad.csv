@@ -1,0 +1,4 @@
+order-id,return-date,sku
+ORD-9,2026-12-01,S9
+ORD-8,not-a-date,S8
+,2026-12-01,S7

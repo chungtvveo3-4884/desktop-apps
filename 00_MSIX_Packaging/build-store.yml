@@ -156,6 +156,12 @@ jobs:
             display_name: "Offline Shift Scheduler for Small Shops"
             description: "Build your shop's weekly rota offline - staff, shifts and conflict warnings in one window, no account, no subscription."
             version: "1.0.2.0"
+          - app_dir: 25_WalmartReturns
+            exe_name: WalmartReturns
+            app_id: ChungTran.ReturnsWatcherforWalmart
+            display_name: "Returns Watcher for Walmart"
+            description: "Watch every SKU's seller-fault return rate before Walmart's item-level enforcement flags it - offline, no subscription."
+            version: "1.0.2.0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
